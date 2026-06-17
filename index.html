@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Message Shooter</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0b0b0d;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Georgia, serif;
+  overflow: hidden;
+}
+
+.card {
+  width: 92%;
+  max-width: 950px;
+  height: 520px;
+  background: #fff8f8;
+  border-radius: 38px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+}
+
+/* GUN + EFFECTS ARE NOW CONNECTED */
+.gun-wrapper {
+  position: absolute;
+  left: 25px;
+  bottom: 45px;
+  width: 430px;
+  z-index: 5;
+  transition: transform 0.1s ease;
+}
+
+.gun-wrapper.recoil {
+  transform: translateX(-16px) rotate(-1deg);
+}
+
+.shooter {
+  width: 100%;
+  display: block;
+}
+
+/* FLASH POSITION RELATIVE TO IMAGE */
+.muzzle-flash {
+  position: absolute;
+  left: 83%;
+  top: 40%;
+  width: 22%;
+  height: 13%;
+  opacity: 0;
+  z-index: 8;
+  pointer-events: none;
+  transform-origin: left center;
+}
+
+.muzzle-flash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #fff 0%, #ffd36b 25%, #ff5a00 55%, transparent 72%);
+  clip-path: polygon(
+    0 50%,
+    35% 15%,
+    48% 38%,
+    100% 0,
+    72% 50%,
+    100% 100%,
+    48% 62%,
+    35% 85%
+  );
+  filter: blur(1px);
+}
+
+.muzzle-flash.active {
+  animation: flash 0.16s ease;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* BULLET POSITION RELATIVE TO IMAGE */
+.bullet {
+  position: absolute;
+  left: 89%;
+  top: 45%;
+  width: 18%;
+  height: 3px;
+  background: linear-gradient(90deg, #fff, #ffd36b, transparent);
+  opacity: 0;
+  z-index: 7;
+}
+
+.bullet.fire {
+  animation: bulletMove 0.45s ease forwards;
+}
+
+@keyframes bulletMove {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateX(270px);
+  }
+}
+
+.message-box {
+  position: absolute;
+  right: 60px;
+  top: 115px;
+  width: 390px;
+  height: 230px;
+  display: flex;
+  align-items: center;
+  z-index: 7;
+}
+
+.sentence {
+  color: #d60035;
+  font-size: 29px;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(18px);
+  animation: appear 0.65s ease forwards;
+}
+
+
+
+@keyframes appear {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.impact {
+  position: absolute;
+  right: 420px;
+  top: 250px;
+  width: 40px;
+  height: 40px;
+  opacity: 0;
+  z-index: 8;
+}
+
+.impact.active {
+  animation: impact 0.6s ease;
+}
+
+.impact::before,
+.impact::after {
+  content: "✦";
+  position: absolute;
+  color: #d60035;
+  font-size: 28px;
+}
+
+.impact::after {
+  left: 18px;
+  top: 8px;
+  font-size: 18px;
+}
+
+@keyframes impact {
+  0% {
+    opacity: 1;
+    transform: scale(0.4) rotate(0deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.9) rotate(160deg);
+  }
+}
+
+button {
+  position: absolute;
+  left: 50%;
+  bottom: 35px;
+  transform: translateX(-50%);
+  border: none;
+  background: #d60035;
+  color: white;
+  padding: 14px 40px;
+  border-radius: 999px;
+  font-size: 16px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  z-index: 10;
+  box-shadow: 0 12px 25px rgba(214,0,53,0.35);
+}
+
+button:active {
+  transform: translateX(-50%) scale(0.95);
+}
+
+.counter {
+  position: absolute;
+  right: 70px;
+  bottom: 60px;
+  color: rgba(214,0,53,0.45);
+  font-size: 15px;
+  z-index: 7;
+}
+
+/* MOBILE */
+@media (max-width: 700px) {
+  .card {
+    width: 94%;
+    height: 620px;
+    border-radius: 30px;
+  }
+
+  .gun-wrapper {
+    width: 340px;
+    left: -25px;
+    bottom: 65px;
+  }
+
+  .gun-wrapper.recoil {
+    transform: translateX(-10px) rotate(-1deg);
+  }
+
+  .message-box {
+    top: 55px;
+    right: 24px;
+    width: 300px;
+    height: 220px;
+  }
+
+  .sentence {
+    font-size: 23px;
+    line-height: 1.45;
+  }
+
+  .impact {
+    right: 125px;
+    top: 260px;
+  }
+
+  .counter {
+    right: 35px;
+    bottom: 95px;
+  }
+
+  @keyframes bulletMove {
+    0% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateX(160px);
+    }
+  }
+}
+
+@media (max-width: 430px) {
+  .card {
+    width: 95%;
+    height: 610px;
+  }
+
+  .gun-wrapper {
+    width: 320px;
+    left: -35px;
+    bottom: 70px;
+  }
+
+  .message-box {
+    top: 55px;
+    right: 20px;
+    width: 285px;
+  }
+
+  .sentence {
+    font-size: 22px;
+  }
+}
+</style>
+</head>
+
+<body>
+    <audio id="shootSound" src="pew.mp3" preload="auto"></audio>
+
+<div class="card">
+
+  <div class="gun-wrapper" id="gunWrapper">
+    <img src="shoot.png" class="shooter" id="shooter">
+    <div class="muzzle-flash" id="flash"></div>
+    <div class="bullet" id="bullet"></div>
+  </div>
+
+  <div class="impact" id="impact"></div>
+
+  <div class="message-box">
+    <div class="sentence" id="sentence">
+      Click shoot.
+    </div>
+  </div>
+
+  <div class="counter" id="counter">0 / 7</div>
+
+  <button onclick="shoot()">SHOOT</button>
+
+</div>
+
+<script>
+const sentences = [
+  "I hope I’m not making you uncomfortable.",
+  "I just wanted this to feel cute, not annoying.",
+  "If this ever feels too much, I’ll understand.",
+  "I never meant to bother you. Although judging by the number of websites I've made, the evidence is not helping my case. ",
+  "My bad if I seem random sometimes.",
+  "I just admire you in a quiet way.",
+  "That’s all.  Just honesty."
+];
+
+let index = 0;
+
+function shoot() {
+  if (index >= sentences.length) return;
+  const shootSound = document.getElementById("shootSound");
+
+  shootSound.currentTime = 0;
+  shootSound.play();
+
+  const gunWrapper = document.getElementById("gunWrapper");
+  const flash = document.getElementById("flash");
+  const bullet = document.getElementById("bullet");
+  const impact = document.getElementById("impact");
+  const sentence = document.getElementById("sentence");
+  const counter = document.getElementById("counter");
+
+  gunWrapper.classList.remove("recoil");
+  flash.classList.remove("active");
+  bullet.classList.remove("fire");
+  impact.classList.remove("active");
+
+  void flash.offsetWidth;
+
+  gunWrapper.classList.add("recoil");
+  flash.classList.add("active");
+  bullet.classList.add("fire");
+
+  setTimeout(() => {
+    gunWrapper.classList.remove("recoil");
+  }, 120);
+
+  setTimeout(() => {
+    impact.classList.add("active");
+
+    sentence.style.animation = "none";
+    void sentence.offsetWidth;
+    sentence.textContent = sentences[index];
+    sentence.style.animation = "appear 0.65s ease forwards";
+
+    index++;
+    counter.textContent = index + " / " + sentences.length;
+  }, 430);
+}
+</script>
+
+</body>
+</html>
